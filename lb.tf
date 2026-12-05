@@ -3,10 +3,9 @@ resource "aws_lb" "vault" { // Deletion protection needed. Enable logging.
   internal                   = var.internal_lb
   name                       = var.name
   security_groups            = [aws_security_group.sg-vault-lb.id]
-  subnets                    = [var.subnets]
-}
-
+  subnets                    = var.subnets
 # health_check_logs
+}
 
 resource "aws_lb_target_group" "vault" {
   name        = var.name
