@@ -1,14 +1,14 @@
 resource "aws_lb" "vault" { // Deletion protection needed. Enable logging.
   enable_deletion_protection = var.enable_deletion_protection
   internal                   = var.internal_lb
-  name                       = var.name
+  name                       = "${var.name}-lb"
   security_groups            = [aws_security_group.sg-vault-lb.id]
   subnets                    = var.subnets
-# health_check_logs
+  # health_check_logs
 }
 
 resource "aws_lb_target_group" "vault" {
-  name        = var.name
+  name        = "${var.name}-tg"
   port        = 8200
   protocol    = "HTTPS"
   vpc_id      = var.vpc_id
