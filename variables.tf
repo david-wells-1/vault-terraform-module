@@ -32,6 +32,17 @@ variable "region" {
   default     = "eu-west-2"
 }
 
+variable "ssl_policy" {
+  type        = string
+  description = "Name of the SSL Policy for the listener"
+  default     = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+}
+
+variable "subnets" {
+  type        = list(string)
+  description = "List of subnet IDs to attach to the LB"
+}
+
 variable "vpc_id" {
   type        = string
   description = "The vpc id for resources"

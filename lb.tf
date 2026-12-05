@@ -3,7 +3,7 @@ resource "aws_lb" "vault" { // Deletion protection needed. Enable logging.
   internal                   = var.internal_lb
   name                       = var.name
   security_groups            = [aws_security_group.sg-vault-lb.id]
-  subnets                    = data.aws_subnets.public.ids
+  subnets                    = [var.subnets]
 }
 
 # health_check_logs
@@ -50,7 +50,7 @@ resource "aws_lb_listener" "alb_https" {
   port              = 443
   protocol          = "HTTPS"
   certificate_arn   = aws_acm_certificate.vault.arn
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  ssl_policy        = var.ssl_policy
 
   default_action {
     type             = "forward"
