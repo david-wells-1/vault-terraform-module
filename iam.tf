@@ -1,3 +1,8 @@
+resource "aws_iam_role" "vault" {
+  name               = "${var.name}-role"
+  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+}
+
 data "aws_iam_policy_document" "assume_role" {
   statement {
     effect  = "Allow"
@@ -10,7 +15,7 @@ data "aws_iam_policy_document" "assume_role" {
   }
 }
 
-data "aws_iam_policy_document" "vault-kms-unseal" {
+data "aws_iam_policy_document" "vault" {
   statement {
     sid       = "VaultKMSUnseal"
     effect    = "Allow"
@@ -50,7 +55,7 @@ data "aws_iam_policy_document" "vault-kms-unseal" {
   }
 
   statement {
-    sid       = "IAM"
+    sid       = "VaultIAM"
     effect    = "Allow"
     resources = ["*"]
 
@@ -68,7 +73,7 @@ data "aws_iam_policy_document" "vault-kms-unseal" {
   }
 
   statement {
-    sid       = "SecretsManager"
+    sid       = "VaultSecretsManager"
     effect    = "Allow"
     resources = [aws_secretsmanager_secret.vault-root-token.id, aws_secretsmanager_secret.vault-recovery-key.id]
 
@@ -77,48 +82,15 @@ data "aws_iam_policy_document" "vault-kms-unseal" {
       "secretsmanager:GetSecretValue"
     ]
   }
-
-  # statement {
-  #   sid       = "S3"
-  #   effect    = "Allow"
-  #   resources = ["arn:aws:s3:::${var.bucket_name}/*"]
-
-  #   actions = [
-  #     "s3:GetObject"
-  #   ]
-  # }
-
-  statement {
-    sid       = "CloudWatchLogs"
-    effect    = "Allow"
-    resources = ["*"]
-
-    actions = [
-      "logs:CreateLogGroup",
-      "logs:CreateLogStream",
-      "logs:PutLogEvents",
-      "logs:DescribeLogStreams"
-    ]
-  }
 }
 
-resource "aws_iam_role" "vault-kms-unseal" {
-  name               = "${var.name}-instance-role"
-  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+resource "aws_iam_role_policy" "vault" {
+  name   = "${var.name}-role-policy"
+  role   = aws_iam_role.vault.id
+  policy = data.aws_iam_policy_document.vault.json
 }
 
-resource "aws_iam_role_policy" "vault-kms-unseal" {
-  name   = "${var.name}-instance-role-policy"
-  role   = aws_iam_role.vault-kms-unseal.id
-  policy = data.aws_iam_policy_document.vault-kms-unseal.json
-}
-
-resource "aws_iam_role_policy_attachment" "vault-ssm" {
-  role       = aws_iam_role.vault-kms-unseal.id
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
-resource "aws_iam_instance_profile" "vault-kms-unseal" {
+resource "aws_iam_instance_profile" "vault" {
   name = "${var.name}-instance-profile"
-  role = aws_iam_role.vault-kms-unseal.name
+  role = aws_iam_role.vault.name
 }

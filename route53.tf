@@ -1,6 +1,6 @@
 resource "aws_route53_record" "vault" {
   zone_id = var.hosted_zone_id
-  name    = var.domain_name
+  name    = "${var.name}.${var.domain_name}"
   type    = "CNAME"
   ttl     = "60"
   records = [aws_lb.vault.dns_name]

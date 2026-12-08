@@ -1,8 +1,3 @@
-variable "account" {
-  type        = string
-  description = "The aws account id"
-}
-
 variable "ami" {
   type        = string
   description = "ami to be used for the vault instance"
@@ -11,7 +6,7 @@ variable "ami" {
 variable "associate_public_ip_address" {
   type        = bool
   description = "Assign a public IP address to an EC2 instance at launch"
-  default     = false
+  default     = true
 }
 
 variable "aws_instance_type" {
@@ -73,6 +68,7 @@ variable "recovery_window_in_days" {
 variable "region" {
   type        = string
   description = "The AWS region"
+  default     = "eu-west-2"
 }
 
 variable "root_volume_size" {
@@ -100,6 +96,7 @@ variable "subnets" {
 variable "vault_version" {
   type        = string
   description = "Vault version to be installed"
+  default     = "2.2.2"
 }
 
 variable "vpc_id" {

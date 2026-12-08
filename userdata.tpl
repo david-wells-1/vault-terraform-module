@@ -45,7 +45,7 @@ systemctl daemon-reload && systemctl enable vault
 
 mkdir /etc/vault
 
-openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -nodes \
+openssl req -x509 -newkey rsa:4096 -sha256 -days 365 -nodes \
   -keyout /etc/vault/vault_ssl.key -out /etc/vault/vault_ssl.crt -subj "/CN=vault.local"
 
 cat > /etc/vault/vault.conf <<-EOF
@@ -85,15 +85,16 @@ export VAULT_ADDR=https://127.0.0.1:8200
 export VAULT_SKIP_VERIFY=true
 
 # Check if vault is already initialised
-INITIALIZED=$(curl $VAULT_ADDR/v1/sys/init | jq '.initialized')
+INITIALIZED=$(curl -k $VAULT_ADDR/v1/sys/init | jq '.initialized')
 
 if [ "$${INITIALIZED}" != "true" ]; then
-    echo "[] Vault DB not initialised, initialising now"
+    echo "Vault DB not initialised, initialising now"
     ## Initialise vault and save token and unseal key
     vault operator init -recovery-shares=1 -recovery-threshold=1 2>&1 | tee ~/vault-init-out.txt
-    echo "[] Vault status output"
+    echo "Vault status output"
     vault status | tee -a ~/vault-status.txt
 
+    set +x
     # Get the VAULT_TOKEN so we can interact with vault
     export VAULT_TOKEN=$(grep '^Initial Root Token:' ~/vault-init-out.txt | awk '{print $NF}')
 
@@ -104,14 +105,14 @@ if [ "$${INITIALIZED}" != "true" ]; then
     # The secret resources have already been created by terraform (secrets-manager.tf)
     aws secretsmanager update-secret --secret-id ${secret_token_id} --secret-string  "$${VAULT_TOKEN}" --region ${region}
     aws secretsmanager update-secret --secret-id ${secret_recovery_id} --secret-string "$${RECOVERY_KEY}" --region ${region}
-
+    set -x
     # Remove the temp file which has the root token details
     rm -f ~/vault-init-out.txt
 else
     # Vault already initialised, which means the db is up which has our role, so login with that role, then exit this script.
-    echo "[] Vault DB already initialised. Check we can login with aws method and exit"
+    echo "Vault DB already initialised. Check we can login with aws method and exit"
     vault login -method=aws role=admin
-    echo "[] Userdata finished."
+    echo "Userdata finished."
     exit
 fi
 
@@ -173,4 +174,4 @@ vault write \
     max_ttl=1h \
     bound_iam_principal_arn=${vault_instance_role}
 
-echo "[] Userdata finished."
+echo "Userdata finished."

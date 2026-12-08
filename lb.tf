@@ -36,7 +36,7 @@ resource "aws_lb_listener" "alb_http" {
     type = "redirect"
 
     redirect {
-      host        = var.domain_name
+      host        = "${var.name}.${var.domain_name}"
       port        = 443
       protocol    = "HTTPS"
       status_code = "HTTP_301"
